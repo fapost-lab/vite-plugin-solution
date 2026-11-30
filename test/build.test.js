@@ -108,6 +108,21 @@ describe('the bundle', () => {
         expect(readdirSync(join(root, 'dist')).sort()).toEqual(['assets', 'fapost-ui.json'])
     })
 
+    it('returns fapost-ui.json with the bundle when nothing is written', async () => {
+        const result = await build({
+            root,
+            configFile: false,
+            logLevel: 'silent',
+            build: { write: false },
+            plugins: [fapostSolution({ pages: { Home: 'src/Stats.js' } })],
+        })
+
+        const manifest = [result].flat().flatMap((output) => output.output).find((file) => file.fileName === 'fapost-ui.json')
+
+        expect(JSON.parse(manifest.source).pages.Home).toMatch(/^assets\/home-[\w-]+\.js$/)
+        expect(existsSync(join(root, 'dist'))).toBe(false)
+    })
+
     it('takes an explicit id over composer.json and writes into another directory', async () => {
         await build({
             root,

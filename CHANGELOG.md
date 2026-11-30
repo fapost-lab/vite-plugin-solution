@@ -6,11 +6,11 @@ says so here with **BREAKING:**; a patch release (`0.x.PATCH`) only adds and fix
 
 ## Unreleased
 
-### Changed
+### Fixed
 
 - `fapost-ui.json` is written once the modules it lists are on disk (in `writeBundle`, through a temporary file renamed
   into place) rather than emitted with them, so a Core publishing the builds of `vite build --watch` never reads one
-  that lists a file not written yet. A build with `build.write: false` no longer produces it.
+  that lists a file not written yet. A build with `build.write: false` still returns it with the bundle.
 
 ## 0.1.1
 
