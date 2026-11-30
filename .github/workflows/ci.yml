@@ -1,0 +1,56 @@
+# The checks a change has to pass before it reaches main, and before a release
+# is published (release.yml calls this workflow).
+#
+# The preset ships source, so there is no build to check; the tests run real
+# Vite builds of small Solutions and check the bundle and fapost-ui.json they
+# produce against Core's console extension contract.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+# A new push to the same pull request supersedes the previous run.
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.workflow }}
+  cancel-in-progress: true
+
+env:
+  # Kept in step with FaPost Core's CI and @fapost/ui.
+  NODE_VERSION: "26"
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      # Pinned to a commit rather than a tag: a tag can be moved to point at
+      # different code, and release.yml runs these steps before publishing.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+      - name: Tests
+        run: npm test
+      - name: Package contents
+        # What npm would publish: the source and the types, no tests.
+        run: |
+          npm pack --dry-run --json > "${RUNNER_TEMP}/pack.json"
+          node -e '
+            const files = require(process.argv[1])[0].files.map((file) => file.path)
+            for (const required of ["src/index.js", "src/contract.js", "index.d.ts", "LICENSE"]) {
+              if (!files.includes(required)) { console.error(`missing ${required}`); process.exit(1) }
+            }
+            if (files.some((file) => file.startsWith("test/"))) { console.error("tests are packed"); process.exit(1) }
+          ' "${RUNNER_TEMP}/pack.json"

@@ -1,0 +1,19 @@
+# Changelog
+
+Notable changes to `@fapost/vite-plugin-solution`. Versions follow [Semantic Versioning](https://semver.org/). While
+the major version is `0`, a minor release (`0.MINOR.0`) is the one that may change the output or the options, and
+says so here with **BREAKING:**; a patch release (`0.x.PATCH`) only adds and fixes.
+
+## 0.1.0
+
+The first release: the preset that replaces a Solution's hand-written Vite configuration and manifest script.
+
+### Added
+
+- `fapostSolution({ pages, components, id, outDir })`: builds one ES module per page and component into `dist/assets/`
+  and writes `dist/fapost-ui.json` from the build, with the Solution id from `composer.json` by default and the `kit`,
+  `vue` and `inertia` ranges of the installed packages.
+- `vue`, `@inertiajs/vue3`, `@fapost/ui` and the kit subpaths in its `surface.json` stay external; any other import of
+  those packages fails the build.
+- The build fails on a file Core would not publish, and replaces `process.env.NODE_ENV` in the Solution's own
+  dependencies.

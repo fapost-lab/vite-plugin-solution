@@ -1,0 +1,51 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "name": "@fapost/vite-plugin-solution",
+    "version": "0.1.0",
+    "description": "The Vite preset a FaPost Solution builds its prebuilt console UI bundle with: shared packages left to the console's import map, and fapost-ui.json written from the build.",
+    "keywords": [
+        "fapost",
+        "vite",
+        "vite-plugin",
+        "vue",
+        "inertia"
+    ],
+    "homepage": "https://github.com/fapost-lab/vite-plugin-solution#readme",
+    "bugs": "https://github.com/fapost-lab/vite-plugin-solution/issues",
+    "license": "Apache-2.0",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/fapost-lab/vite-plugin-solution.git"
+    },
+    "type": "module",
+    "sideEffects": false,
+    "files": [
+        "src",
+        "index.d.ts"
+    ],
+    "exports": {
+        ".": {
+            "types": "./index.d.ts",
+            "default": "./src/index.js"
+        },
+        "./package.json": "./package.json"
+    },
+    "types": "./index.d.ts",
+    "engines": {
+        "node": ">=22"
+    },
+    "scripts": {
+        "test": "vitest run"
+    },
+    "peerDependencies": {
+        "vite": "^8.0.0"
+    },
+    "devDependencies": {
+        "vite": "^8.3.0",
+        "vitest": "^5.0.1"
+    },
+    "publishConfig": {
+        "access": "public",
+        "provenance": true
+    }
+}
