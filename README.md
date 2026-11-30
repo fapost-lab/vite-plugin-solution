@@ -59,6 +59,17 @@ dist/
 Point the Solution's manifest at it with `"ui": "dist/fapost-ui.json"` in `extra.fapost`, and commit `dist/`: the
 image that runs Core has no Node.
 
+### Rebuilding on save
+
+```bash
+npx vite build --watch
+```
+
+Every save rebuilds `dist/` and rewrites `fapost-ui.json`, after the modules it lists are on disk, so a reader never
+finds it pointing at a file that is not there yet. A Core that has the Solution installed from a checkout publishes
+each new build with `php artisan solutions:watch`, and a page reload shows it: see
+[Developing against a running Core](https://docs.fapost.in/extending/console-ui#developing-against-a-running-core).
+
 ### Options
 
 | Option | Default | Meaning |
