@@ -4,7 +4,7 @@ Notable changes to `@fapost/vite-plugin-solution`. Versions follow [Semantic Ver
 the major version is `0`, a minor release (`0.MINOR.0`) is the one that may change the output or the options, and
 says so here with **BREAKING:**; a patch release (`0.x.PATCH`) only adds and fixes.
 
-## Unreleased
+## 0.1.2
 
 ### Fixed
 
