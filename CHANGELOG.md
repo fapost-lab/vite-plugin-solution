@@ -4,6 +4,11 @@ Notable changes to `@fapost/vite-plugin-solution`. Versions follow [Semantic Ver
 the major version is `0`, a minor release (`0.MINOR.0`) is the one that may change the output or the options, and
 says so here with **BREAKING:**; a patch release (`0.x.PATCH`) only adds and fixes.
 
+## 0.1.1
+
+No change to the preset. The first release published from CI through npm Trusted Publishing, with a provenance
+statement; 0.1.0 was published by hand and carries none.
+
 ## 0.1.0
 
 The first release: the preset that replaces a Solution's hand-written Vite configuration and manifest script.

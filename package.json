@@ -1,7 +1,7 @@
 {
     "$schema": "https://www.schemastore.org/package.json",
     "name": "@fapost/vite-plugin-solution",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "The Vite preset a FaPost Solution builds its prebuilt console UI bundle with: shared packages left to the console's import map, and fapost-ui.json written from the build.",
     "keywords": [
         "fapost",
