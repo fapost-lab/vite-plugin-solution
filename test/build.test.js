@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { build } from 'vite'
@@ -89,6 +89,25 @@ describe('the bundle', () => {
         expect(page).toContain('"production"')
     })
 
+    it('writes fapost-ui.json after the modules it lists, never with them', async () => {
+        let seen
+        // A plain plugin's writeBundle runs after Rolldown wrote the files and before the preset's.
+        const looks = {
+            name: 'looks',
+            writeBundle(_output, bundle) {
+                seen = {
+                    modules: Object.keys(bundle).filter((file) => file.endsWith('.js')).every((file) => existsSync(join(root, 'dist', file))),
+                    manifest: existsSync(join(root, 'dist', 'fapost-ui.json')) || 'fapost-ui.json' in bundle,
+                }
+            },
+        }
+
+        await build({ root, configFile: false, logLevel: 'silent', plugins: [looks, fapostSolution({ pages: { Home: 'src/Stats.js' } })] })
+
+        expect(seen).toEqual({ modules: true, manifest: false })
+        expect(readdirSync(join(root, 'dist')).sort()).toEqual(['assets', 'fapost-ui.json'])
+    })
+
     it('takes an explicit id over composer.json and writes into another directory', async () => {
         await build({
             root,
@@ -103,6 +122,51 @@ describe('the bundle', () => {
         expect(manifest.pages.Home).toMatch(/^assets\/home-[\w-]+\.js$/)
         expect(manifest).not.toHaveProperty('components')
         expect(manifest).not.toHaveProperty('css')
+    })
+})
+
+describe('a watch build', () => {
+    it('rewrites fapost-ui.json after every rebuild, once the new modules are written', async () => {
+        const watcher = await build({
+            root,
+            configFile: false,
+            logLevel: 'silent',
+            build: { watch: {} },
+            plugins: [fapostSolution({ pages: { Home: 'src/Stats.js' } })],
+        })
+
+        // Resolves on the next finished build; a failed one rejects.
+        const built = () =>
+            new Promise((done, fail) => {
+                const listen = (event) => {
+                    if (event.code === 'BUNDLE_END') {
+                        event.result?.close?.()
+                    } else if (event.code === 'END' || event.code === 'ERROR') {
+                        watcher.off('event', listen)
+                        event.code === 'END' ? done() : fail(event.error)
+                    }
+                }
+
+                watcher.on('event', listen)
+            })
+
+        try {
+            await built()
+            const first = JSON.parse(dist('fapost-ui.json')).pages.Home
+
+            const next = built()
+            write('src/Stats.js', "import { cn } from '@fapost/ui/lib/utils'\nexport default { name: 'Stats', cn, saved: 2 }\n")
+            await next
+
+            const second = JSON.parse(dist('fapost-ui.json')).pages.Home
+
+            expect(second).not.toBe(first)
+            expect(dist(second)).toContain('saved')
+            expect(readdirSync(join(root, 'dist')).sort()).toEqual(['assets', 'fapost-ui.json'])
+            expect(readdirSync(join(root, 'dist', 'assets'))).toEqual([second.slice(7)])
+        } finally {
+            await watcher.close()
+        }
     })
 })
 

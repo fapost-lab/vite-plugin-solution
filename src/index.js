@@ -5,7 +5,7 @@
 // Runtime code imports Node built-ins only: installed through a `file:` link, the preset would otherwise resolve
 // `vite` from its own directory rather than from the Solution's.
 
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import {
     ContractError,
@@ -51,6 +51,7 @@ export default function fapostSolution(options = {}) {
     let entries
     let shared
     let ranges
+    let manifest
 
     const guard = {
         name: '@fapost/vite-plugin-solution:shared',
@@ -143,11 +144,18 @@ export default function fapostSolution(options = {}) {
                 declared[entry.kind][entry.path] = fileName
             }
 
-            this.emitFile({
-                type: 'asset',
-                fileName: MANIFEST_FILE,
-                source: manifestJson({ id, ranges, pages: declared.pages, components: declared.components, css }),
-            })
+            manifest = manifestJson({ id, ranges, pages: declared.pages, components: declared.components, css })
+        },
+
+        // Written once every module is on disk, and renamed into place, so `fapost-ui.json` never lists a file that is
+        // not there yet: Core may read it at any moment of a `vite build --watch` rebuild. The temporary name is hidden,
+        // so Core never publishes it.
+        writeBundle(output) {
+            const dir = resolve(root, output.dir ?? outDir)
+            const temporary = join(dir, `.${MANIFEST_FILE}.${process.pid}.tmp`)
+
+            writeFileSync(temporary, manifest)
+            renameSync(temporary, join(dir, MANIFEST_FILE))
         },
     }
 
